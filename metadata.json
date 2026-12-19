@@ -1,0 +1,6 @@
+{
+  "name": "KhataRecall",
+  "description": "Digital khata for neighbourhood retail with persistent per-shop Geniffy memory — Studio1 Buildathon 2026 PS-02.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

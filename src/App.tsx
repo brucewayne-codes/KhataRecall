@@ -3,7 +3,6 @@ import AssistantView from "./components/AssistantView";
 import AuthGate from "./components/AuthGate";
 import KhataView from "./components/KhataView";
 import MemoriesView from "./components/MemoriesView";
-import SubmissionView from "./components/SubmissionView";
 import type {
   ChatMessageRecord,
   CustomerSummary,
@@ -13,7 +12,7 @@ import type {
   PublicUser,
 } from "./types";
 
-type Tab = "assistant" | "khata" | "memories" | "submission";
+type Tab = "assistant" | "khata" | "memories";
 
 const DEMO_PASSWORDS: Record<string, string> = {
   asha_kirana: "khata-demo-1",
@@ -24,7 +23,6 @@ export default function App() {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [demoShops, setDemoShops] = useState<DemoShop[]>([]);
   const [geniffyConfigured, setGeniffyConfigured] = useState(false);
-  const [geminiConfigured, setGeminiConfigured] = useState(false);
   const [booting, setBooting] = useState(true);
 
   const [tab, setTab] = useState<Tab>("assistant");
@@ -62,7 +60,6 @@ export default function App() {
       .then(async (data) => {
         setDemoShops(data.demoShops || []);
         setGeniffyConfigured(Boolean(data.geniffyConfigured));
-        setGeminiConfigured(Boolean(data.geminiConfigured));
         if (data.user) {
           setUser(data.user);
           await loadShopData();
@@ -194,33 +191,34 @@ export default function App() {
           </button>
 
           {/* Zone 2: Concise single-line navigation links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            {(
-              [
-                ["assistant", "Assistant"],
-                ["khata", "Khata"],
-                ["memories", "Memories"],
-                ["submission", "Submission"],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setTab(key)}
-                className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
-                  tab === key
-                    ? "text-[#141815] border-b-2 border-[#156D4F]"
-                    : "text-[#566058] hover:text-[#141815]"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
+          {user && (
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+              {(
+                [
+                  ["assistant", "Assistant"],
+                  ["khata", "Khata"],
+                  ["memories", "Memories"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setTab(key)}
+                  className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
+                    tab === key
+                      ? "text-[#141815] border-b-2 border-[#156D4F]"
+                      : "text-[#566058] hover:text-[#141815]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+          )}
 
           {/* Zone 3: 1 primary action */}
           <div className="flex items-center shrink-0">
-            {user ? (
+            {user && (
               <button
                 type="button"
                 onClick={handleLogout}
@@ -228,40 +226,33 @@ export default function App() {
               >
                 Sign out
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setTab("submission")}
-                className="rounded-lg bg-[#156D4F] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#0F543D] whitespace-nowrap shrink-0"
-              >
-                Submission kit
-              </button>
             )}
           </div>
         </div>
 
         {/* Mobile navigation row */}
-        <div className="flex md:hidden items-center justify-around border-t border-[#E9EDE7] px-2 py-2 text-xs font-medium">
-          {(
-            [
-              ["assistant", "Assistant"],
-              ["khata", "Khata"],
-              ["memories", "Memories"],
-              ["submission", "Submission"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`px-3 py-1 rounded-md whitespace-nowrap shrink-0 ${
-                tab === key ? "text-[#156D4F] bg-[#EFF4F0]" : "text-[#566058]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {user && (
+          <div className="flex md:hidden items-center justify-around border-t border-[#E9EDE7] px-2 py-2 text-xs font-medium">
+            {(
+              [
+                ["assistant", "Assistant"],
+                ["khata", "Khata"],
+                ["memories", "Memories"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                className={`px-3 py-1 rounded-md whitespace-nowrap shrink-0 ${
+                  tab === key ? "text-[#156D4F] bg-[#EFF4F0]" : "text-[#566058]"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       <main className="flex-1">
@@ -269,18 +260,11 @@ export default function App() {
           <div className="mx-auto max-w-6xl px-6 py-16 text-sm text-[#566058]">
             Loading KhataRecall...
           </div>
-        ) : tab === "submission" ? (
-          <SubmissionView
-            user={user}
-            geniffyConfigured={geniffyConfigured}
-            geminiConfigured={geminiConfigured}
-          />
         ) : !user ? (
           <AuthGate
             demoShops={demoShops}
             geniffyConfigured={geniffyConfigured}
             onAuthenticated={handleAuthenticated}
-            onOpenSubmission={() => setTab("submission")}
           />
         ) : tab === "assistant" ? (
           <AssistantView
@@ -310,33 +294,15 @@ export default function App() {
 
       <footer className="border-t border-[#E0E5DD] bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5 text-xs text-[#566058]">
-          <p>KhataRecall · Studio1 Buildathon 2026 (PS-02 Retail · Path 1)</p>
-          <div className="flex items-center gap-4">
-            <a
-              href="https://www.buildathon.studio1hq.com/rulebook"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#141815] hover:underline"
-            >
-              Rulebook
-            </a>
-            <a
-              href="https://docs.geniffy.com"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#141815] hover:underline"
-            >
-              Geniffy Docs
-            </a>
-            <a
-              href="https://forms.gle/mLqomeCAViCzQPEN7"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#141815] hover:underline"
-            >
-              Feedback Form
-            </a>
-          </div>
+          <p>KhataRecall · Digital khata for neighbourhood retail</p>
+          <a
+            href="https://docs.geniffy.com"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-[#141815] hover:underline"
+          >
+            Powered by Geniffy
+          </a>
         </div>
       </footer>
     </div>

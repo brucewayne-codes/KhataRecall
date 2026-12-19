@@ -1,7 +1,6 @@
 import "dotenv/config";
 import { GoogleGenAI } from "@google/genai";
 import express from "express";
-import fs from "fs";
 import path from "path";
 import {
   authenticateUser,
@@ -583,16 +582,6 @@ app.post("/api/test/geniffy-roundtrip", requireShop, async (_req, res) => {
       requestId: formatted.requestId,
     });
   }
-});
-
-// Serve README directly for submission preview/download
-app.get("/api/submission/readme", (_req, res) => {
-  const readmePath = path.resolve(process.cwd(), "README.md");
-  if (!fs.existsSync(readmePath)) {
-    res.status(404).json({ error: "README.md not found." });
-    return;
-  }
-  res.json({ content: fs.readFileSync(readmePath, "utf8") });
 });
 
 // Mount Vite in development or static dist in production

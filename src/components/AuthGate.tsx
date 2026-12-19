@@ -6,7 +6,6 @@ interface AuthGateProps {
   demoShops: DemoShop[];
   geniffyConfigured: boolean;
   onAuthenticated: (user: PublicUser) => void;
-  onOpenSubmission: () => void;
 }
 
 const DEMO_PASSWORDS: Record<string, string> = {
@@ -18,7 +17,6 @@ export default function AuthGate({
   demoShops,
   geniffyConfigured,
   onAuthenticated,
-  onOpenSubmission,
 }: AuthGateProps) {
   const [mode, setMode] = useState<"signin" | "register">("signin");
   const [email, setEmail] = useState("");
@@ -90,11 +88,11 @@ export default function AuthGate({
         <div className="lg:col-span-7 flex flex-col justify-between gap-8">
           <div className="space-y-4">
             <p className="text-xs font-medium text-[#566058]">
-              Studio1 Buildathon 2026
+              Neighbourhood retail
               <span className="mx-2 text-[#C8CFC5]" aria-hidden="true">·</span>
-              PS-02 Retail
+              Digital khata
               <span className="mx-2 text-[#C8CFC5]" aria-hidden="true">·</span>
-              Path 1: Geniffy Memory
+              Per-shop Geniffy memory
             </p>
             <h1 className="text-[clamp(2.2rem,3.8vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-[#141815]">
               A digital khata that remembers every customer.
@@ -191,13 +189,6 @@ export default function AuthGate({
                   Create shop
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={onOpenSubmission}
-                className="text-xs font-medium text-[#156D4F] hover:underline whitespace-nowrap shrink-0"
-              >
-                Submission kit
-              </button>
             </div>
 
             {!geniffyConfigured && (

@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KhataRecall — Team Maverick · Studio1 Buildathon 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f4;
+      --surface-line: #e5e7e3;
+      --ink: #111312;
+      --muted: #616763;
+      --orange: #e86416;
+      --orange-soft: #fff2e8;
+      --emerald: #156d4f;
+      --emerald-soft: #edf6f2;
+      --udhar: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #141715;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 72px;
+      gap: 24px;
+    }
+
+    /* Controls bar (hidden on print) */
+    .controls {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(20, 23, 21, 0.94);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .controls button {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease;
+    }
+
+    .controls button:hover { background: rgba(255, 255, 255, 0.14); }
+    .controls button.primary { background: var(--orange); border-color: var(--orange); }
+    .controls button.primary:hover { background: #cf550e; }
+    .controls .counter { font-family: "IBM Plex Mono", monospace; font-size: 12px; padding: 0 6px; color: #d6dbd7; }
+
+    /* Slide canvas (exact 16:9 ratio matching Studio1 template) */
+    .deck {
+      width: min(1280px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .slide {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg);
+      border-radius: 10px;
+      overflow: hidden;
+      padding: 36px 56px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    body.present-mode {
+      padding: 0;
+      overflow: hidden;
+      justify-content: center;
+    }
+    body.present-mode .deck {
+      width: min(100vw, 177.78vh);
+      gap: 0;
+    }
+    body.present-mode .slide {
+      display: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.present-mode .slide.active {
+      display: flex;
+    }
+
+    /* Template Chrome */
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #161616;
+    }
+
+    .brand-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #555a57;
+    }
+    .brand-right strong {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: #161616;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #7c837e;
+      flex-shrink: 0;
+    }
+
+    .slide-num {
+      font-family: "IBM Plex Mono", monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .kicker {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--orange);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1.hero-title {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: clamp(44px, 6.2vw, 84px);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.02;
+      color: #0f1110;
+    }
+
+    h2.slide-title {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: clamp(28px, 3.6vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: #0f1110;
+    }
+
+    .body-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 18px 0;
+      min-height: 0;
+    }
+
+    /* Slide 1: Cover */
+    .cover-center {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+    .cover-sub {
+      font-size: clamp(16px, 1.8vw, 23px);
+      color: #545b57;
+      margin-top: 18px;
+      line-height: 1.4;
+    }
+    .cover-meta {
+      margin-top: 40px;
+      font-size: 17px;
+      color: #4f5651;
+    }
+    .cover-meta strong { color: #111312; font-weight: 700; }
+    .cover-date {
+      margin-top: 16px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: #828984;
+    }
+
+    .voxel {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.96;
+    }
+
+    /* Slide 2: Problem */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .num-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 30px;
+    }
+    .num-row {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .num-idx {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--orange);
+      padding-top: 4px;
+    }
+    .num-row h3 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .num-row p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .stat-panel {
+      position: relative;
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 40px 36px;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stat-label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: #6b726d;
+    }
+    .stat-big {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: clamp(46px, 5.2vw, 72px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: #111312;
+      margin-top: 20px;
+    }
+    .stat-desc {
+      font-size: 17px;
+      line-height: 1.45;
+      color: #2f3531;
+      margin-top: 14px;
+    }
+    .stat-source {
+      font-size: 12px;
+      color: #7c837e;
+      margin-top: 26px;
+    }
+
+    /* Slide 3: Solution + UI Preview */
+    .feature-list {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      font-size: 16px;
+      line-height: 1.45;
+      color: #1e2320;
+    }
+    .sq-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--orange);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .ui-frame {
+      background: #f2f4f0;
+      border: 1px solid #dbe1d8;
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ui-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px 10px;
+      border-bottom: 1px solid #dce1d9;
+      font-size: 12px;
+    }
+    .ui-topbar strong {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 15px;
+      color: #141815;
+    }
+    .ui-space {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      color: var(--emerald);
+    }
+    .ui-bubble-user {
+      align-self: flex-end;
+      background: var(--emerald);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.42;
+      max-width: 86%;
+    }
+    .ui-meta {
+      align-self: flex-end;
+      font-size: 10.5px;
+      color: var(--emerald);
+      margin-top: -8px;
+      padding-right: 4px;
+    }
+    .ui-bubble-ai {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid #dde3da;
+      color: #141815;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      max-width: 90%;
+    }
+    .ui-memory-box {
+      background: #fafbf9;
+      border: 1px solid #d5ddd2;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10.5px;
+      color: #2f3731;
+      line-height: 1.4;
+    }
+    .ui-khata-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #dde3da;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11px;
+    }
+    .ui-khata-strip span { color: #5f6861; display: block; font-size: 10px; }
+    .ui-khata-strip strong { font-family: "IBM Plex Mono", monospace; font-size: 14px; }
+
+    /* Slide 4: How It Works */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: 1fr 24px 1fr 24px 1fr;
+      gap: 8px;
+      align-items: stretch;
+      margin-top: 32px;
+    }
+    .flow-card {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 32px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .flow-card .num-idx { font-size: 13px; padding: 0; }
+    .flow-card h3 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .flow-card p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ba39d;
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .built-with {
+      margin-top: 26px;
+      font-size: 14px;
+      color: #343b37;
+    }
+    .built-with span {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: #7c837e;
+      margin-right: 14px;
+    }
+
+    /* Slide 5: Demo */
+    .demo-links {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .demo-item .stat-label { display: block; margin-bottom: 4px; }
+    .demo-item .demo-val {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: #111312;
+      text-decoration: none;
+      word-break: break-word;
+    }
+    .demo-item a.demo-val:hover { color: var(--orange); text-decoration: underline; }
+    .demo-box {
+      background: var(--surface);
+      border: 2px dashed #d3d8d2;
+      border-radius: 22px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+    .cycle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .cycle-step {
+      background: #fff;
+      border: 1px solid #e1e5df;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .cycle-step strong {
+      display: block;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 16px;
+      margin-top: 4px;
+    }
+    .cycle-step p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* Slide 6: Impact */
+    .impact-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 44px;
+      align-items: center;
+      margin-top: 28px;
+    }
+    .metric-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 32px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 220px;
+    }
+    .metric-card .val {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: clamp(32px, 3.6vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #111312;
+      line-height: 1.05;
+    }
+    .metric-card p {
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .goals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 16px;
+    }
+    .goal-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 15.5px;
+      line-height: 1.4;
+      color: #1b201d;
+    }
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--orange);
+      border-radius: 5px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Slide 7: Team */
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .member-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .member-card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 36px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1.5px solid #e0e4de;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--orange);
+      margin-bottom: 6px;
+    }
+    .member-card h3 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .member-role { font-size: 13px; color: var(--muted); }
+    .member-handle {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      color: #6b726d;
+      margin-top: 4px;
+    }
+
+    /* Print to exact 16:9 PDF */
+    @page {
+      size: 16in 9in;
+      margin: 0;
+    }
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+        gap: 0;
+      }
+      .controls { display: none !important; }
+      .deck { width: 100%; gap: 0; }
+      .slide {
+        display: flex !important;
+        width: 16in;
+        height: 9in;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+        padding: 0.6in 0.78in 0.52in;
+      }
+      .slide:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active" aria-label="Slide 1: Cover">
+      <div class="slide-top">
+        <div class="brand-left">
+          <svg width="26" height="28" viewBox="0 0 26 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="16" height="6" rx="1.5" fill="#E86416"/>
+            <rect x="2" y="10" width="20" height="6" rx="1.5" fill="#F28533"/>
+            <rect x="2" y="18" width="18" height="6" rx="1.5" fill="#E86416"/>
+            <rect x="2" y="2" width="6" height="22" rx="1.5" fill="#C94E0B"/>
+          </svg>
+          <span>Buildathon</span>
+        </div>
+        <div class="brand-right">
+          <span>by</span>
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <rect width="22" height="22" rx="5" fill="#E86416"/>
+            <path d="M7 6v10h4v-3h2v3h2V6h-2v5h-2V6H7z" fill="#fff"/>
+          </svg>
+          <strong>Studio1</strong>
+        </div>
+      </div>
+
+      <!-- Subtle geometric pixel accents matching template -->
+      <svg class="voxel" style="top:18%; left:8%; width:126px;" viewBox="0 0 120 72" fill="none" aria-hidden="true">
+        <rect x="24" y="8" width="72" height="12" fill="#EF4444"/>
+        <rect x="14" y="20" width="92" height="12" fill="#F97316"/>
+        <rect x="8" y="32" width="104" height="12" fill="#FACC15"/>
+        <rect x="8" y="44" width="104" height="12" fill="#22C55E"/>
+        <rect x="8" y="56" width="104" height="10" fill="#3B82F6"/>
+        <rect x="38" y="44" width="44" height="26" fill="#FFFFFF"/>
+      </svg>
+      <svg class="voxel" style="top:18%; right:13%; width:64px;" viewBox="0 0 64 56" fill="none" aria-hidden="true">
+        <rect x="8" y="8" width="20" height="16" fill="#F472B6"/>
+        <rect x="36" y="8" width="20" height="16" fill="#F472B6"/>
+        <rect x="4" y="18" width="56" height="14" fill="#EC4899"/>
+        <rect x="14" y="32" width="36" height="10" fill="#EC4899"/>
+        <rect x="24" y="42" width="16" height="10" fill="#DB2777"/>
+      </svg>
+      <svg class="voxel" style="bottom:18%; left:8%; width:108px;" viewBox="0 0 110 80" fill="none" aria-hidden="true">
+        <rect x="10" y="20" width="90" height="52" rx="4" fill="#1F2937"/>
+        <rect x="18" y="28" width="14" height="36" fill="#EF4444"/>
+        <rect x="32" y="28" width="14" height="36" fill="#FACC15"/>
+        <rect x="46" y="28" width="14" height="36" fill="#22C55E"/>
+        <rect x="60" y="28" width="14" height="36" fill="#3B82F6"/>
+        <rect x="74" y="28" width="18" height="36" fill="#A855F7"/>
+        <path d="M40 20L28 4M70 20L82 4" stroke="#1F2937" stroke-width="5"/>
+      </svg>
+      <svg class="voxel" style="bottom:17%; right:8%; width:96px;" viewBox="0 0 96 80" fill="none" aria-hidden="true">
+        <rect x="4" y="4" width="88" height="72" rx="6" fill="#7DD3FC"/>
+        <rect x="12" y="12" width="72" height="56" fill="#E0F2FE"/>
+        <rect x="62" y="20" width="14" height="14" fill="#F97316"/>
+        <path d="M12 68L36 40L54 58L66 44L84 68H12Z" fill="#22C55E"/>
+      </svg>
+
+      <div class="body-area">
+        <div class="cover-center">
+          <div class="kicker">Buildathon 2026 · Final Demo · PS-02 Retail</div>
+          <h1 class="hero-title">KhataRecall</h1>
+          <p class="cover-sub">
+            A digital khata with persistent Geniffy memory for neighbourhood retail shops.
+          </p>
+          <p class="cover-meta">
+            <strong>Team Maverick</strong>
+            <span style="margin:0 10px; color:#b6bdb8;">·</span>
+            Ashmit Kumar Jha &amp; Shubhang Pandey
+          </p>
+          <p class="cover-date">DECEMBER 12–26, 2026</p>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Team Maverick · KhataRecall</span>
+        <span class="slide-num">01 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: THE PROBLEM -->
+    <section class="slide" aria-label="Slide 2: The Problem">
+      <div class="slide-top">
+        <div class="brand-left">
+          <svg width="26" height="28" viewBox="0 0 26 28" fill="none"><rect x="2" y="2" width="16" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="10" width="20" height="6" rx="1.5" fill="#F28533"/><rect x="2" y="18" width="18" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="2" width="6" height="22" rx="1.5" fill="#C94E0B"/></svg>
+          <span>Buildathon</span>
+        </div>
+        <div class="brand-right"><span>by</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="5" fill="#E86416"/><path d="M7 6v10h4v-3h2v3h2V6h-2v5h-2V6H7z" fill="#fff"/></svg><strong>Studio1</strong></div>
+      </div>
+
+      <div class="body-area">
+        <div class="two-col">
+          <div>
+            <div class="kicker">01 · The Problem</div>
+            <h2 class="slide-title">What's broken today?</h2>
+
+            <div class="num-list">
+              <div class="num-row">
+                <div class="num-idx">01</div>
+                <div>
+                  <h3>Who has the problem</h3>
+                  <p>Local kirana stores, para shops, and neighbourhood retailers who run daily customer orders and credit (<em>udhar</em>).</p>
+                </div>
+              </div>
+              <div class="num-row">
+                <div class="num-idx">02</div>
+                <div>
+                  <h3>What goes wrong</h3>
+                  <p>Orders arrive over calls and chats while balances sit in paper <em>khatas</em>. Searching past history, preferences, or partial payments (<em>jama</em>) is slow and error-prone.</p>
+                </div>
+              </div>
+              <div class="num-row">
+                <div class="num-idx">03</div>
+                <div>
+                  <h3>Why it matters now</h3>
+                  <p>Standard AI chatbots forget everything between sessions. With Geniffy memory spaces, every shop finally gets persistent, private recall from plain text.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-panel">
+            <svg class="voxel" style="top:-22px; right:18px; width:56px;" viewBox="0 0 56 76" fill="none" aria-hidden="true">
+              <path d="M34 4H12L4 38H24L16 72L52 28H30L34 4Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+            </svg>
+            <div>
+              <div class="stat-label">Core Reality</div>
+              <div class="stat-big">1 book</div>
+              <p class="stat-desc">
+                One fragile paper khata holds every customer's credit balance, order habit, and delivery note—readable only by the owner.
+              </p>
+            </div>
+            <p class="stat-source">Problem Brief: PS-02 Digital Khata · Studio1 Buildathon 2026</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Team Maverick · KhataRecall</span>
+        <span class="slide-num">02 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: THE SOLUTION -->
+    <section class="slide" aria-label="Slide 3: The Solution">
+      <div class="slide-top">
+        <div class="brand-left">
+          <svg width="26" height="28" viewBox="0 0 26 28" fill="none"><rect x="2" y="2" width="16" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="10" width="20" height="6" rx="1.5" fill="#F28533"/><rect x="2" y="18" width="18" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="2" width="6" height="22" rx="1.5" fill="#C94E0B"/></svg>
+          <span>Buildathon</span>
+        </div>
+        <div class="brand-right"><span>by</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="5" fill="#E86416"/><path d="M7 6v10h4v-3h2v3h2V6h-2v5h-2V6H7z" fill="#fff"/></svg><strong>Studio1</strong></div>
+      </div>
+
+      <div class="body-area">
+        <div class="two-col">
+          <div>
+            <div class="kicker">02 · The Solution</div>
+            <h2 class="slide-title">Meet KhataRecall</h2>
+            <p style="margin-top:16px; font-size:18px; line-height:1.45; color:#3c433e; max-width:520px;">
+              Type orders, credit, and payments in plain English—KhataRecall updates your ledger and remembers every customer across sessions.
+            </p>
+
+            <div class="feature-list">
+              <div class="feature-item">
+                <span class="sq-dot"></span>
+                <span><strong>Zero-form capture:</strong> One natural sentence logs both the structured <em>udhar/jama</em> ledger and long-term Geniffy memory.</span>
+              </div>
+              <div class="feature-item">
+                <span class="sq-dot"></span>
+                <span><strong>Strict per-shop isolation:</strong> Server-signed auth binds each store to its own space (<code style="font-family:'IBM Plex Mono',monospace; font-size:13px;">user_&lt;id&gt;</code>) with zero cross-store leaks.</span>
+              </div>
+              <div class="feature-item">
+                <span class="sq-dot"></span>
+                <span><strong>Full memory control:</strong> Inspect live briefings, fix mistakes with <em>Correct</em>, or wipe everything with <em>Forget me</em>.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ui-frame" aria-label="KhataRecall app preview">
+            <div class="ui-topbar">
+              <strong>Asha Kirana &amp; General</strong>
+              <span class="ui-space">user_asha_kirana</span>
+            </div>
+            <div class="ui-bubble-user">
+              Mrs. Sen took 2kg Basmati rice and 1L mustard oil on udhar Rs 410. Prefers delivery after 6 PM.
+            </div>
+            <div class="ui-meta">Saved to Geniffy · Logged in khata</div>
+            <div class="ui-bubble-user" style="background:#1c7c5a;">
+              How much does Mrs. Sen owe and when does she prefer delivery?
+            </div>
+            <div class="ui-bubble-ai">
+              Mrs. Sen owes <strong>₹410</strong> (udhar for 2kg Basmati rice &amp; 1L mustard oil). She prefers home delivery <strong>after 6 PM</strong>.
+            </div>
+            <div class="ui-memory-box">
+              &lt;memory&gt; Mrs. Sen owes ₹410 udhar. Prefers home delivery after 6 PM. &lt;/memory&gt;
+            </div>
+            <div class="ui-khata-strip">
+              <div><span>Udhar</span><strong style="color:var(--udhar);">₹410</strong></div>
+              <div><span>Jama</span><strong style="color:var(--emerald);">₹200</strong></div>
+              <div><span>Balance Due</span><strong style="color:#141815;">₹210</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Team Maverick · KhataRecall</span>
+        <span class="slide-num">03 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: HOW IT WORKS -->
+    <section class="slide" aria-label="Slide 4: How It Works">
+      <div class="slide-top">
+        <div class="brand-left">
+          <svg width="26" height="28" viewBox="0 0 26 28" fill="none"><rect x="2" y="2" width="16" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="10" width="20" height="6" rx="1.5" fill="#F28533"/><rect x="2" y="18" width="18" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="2" width="6" height="22" rx="1.5" fill="#C94E0B"/></svg>
+          <span>Buildathon</span>
+        </div>
+        <div class="brand-right"><span>by</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="5" fill="#E86416"/><path d="M7 6v10h4v-3h2v3h2V6h-2v5h-2V6H7z" fill="#fff"/></svg><strong>Studio1</strong></div>
+      </div>
+
+      <div class="body-area">
+        <div class="kicker">03 · How It Works</div>
+        <h2 class="slide-title">Recall, respond, remember</h2>
+
+        <div class="flow-grid">
+          <div class="flow-card">
+            <div class="num-idx">01</div>
+            <h3>Recall</h3>
+            <p>Shopkeeper sends a message. Server verifies signed session cookie and calls <code style="font-family:'IBM Plex Mono',monospace; font-size:13px;">mem.briefing()</code> inside that shop's space.</p>
+          </div>
+          <div class="flow-arrow">›</div>
+          <div class="flow-card">
+            <div class="num-idx">02</div>
+            <h3>Respond</h3>
+            <p>Gemini answers using <code style="font-family:'IBM Plex Mono',monospace; font-size:13px;">&lt;memory&gt;</code> notes (not instructions) and extracts structured udhar/jama ledger records in parallel.</p>
+          </div>
+          <div class="flow-arrow">›</div>
+          <div class="flow-card">
+            <div class="num-idx">03</div>
+            <h3>Remember</h3>
+            <p>Saves <strong>only</strong> the user's message via <code style="font-family:'IBM Plex Mono',monospace; font-size:13px;">mem.memories.add()</code>—never AI guesses—ready for the next session.</p>
+          </div>
+        </div>
+
+        <p class="built-with">
+          <span>Built With</span>
+          React 19 · Vite · Tailwind CSS · Express (TypeScript) · Geniffy Node SDK · Gemini API
+        </p>
+      </div>
+
+      <div class="slide-footer">
+        <span>Team Maverick · KhataRecall</span>
+        <span class="slide-num">04 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: DEMO -->
+    <section class="slide" aria-label="Slide 5: Demo">
+      <div class="slide-top">
+        <div class="brand-left">
+          <svg width="26" height="28" viewBox="0 0 26 28" fill="none"><rect x="2" y="2" width="16" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="10" width="20" height="6" rx="1.5" fill="#F28533"/><rect x="2" y="18" width="18" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="2" width="6" height="22" rx="1.5" fill="#C94E0B"/></svg>
+          <span>Buildathon</span>
+        </div>
+        <div class="brand-right"><span>by</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="5" fill="#E86416"/><path d="M7 6v10h4v-3h2v3h2V6h-2v5h-2V6H7z" fill="#fff"/></svg><strong>Studio1</strong></div>
+      </div>
+
+      <div class="body-area">
+        <div class="two-col">
+          <div>
+            <div class="kicker">04 · Demo</div>
+            <h2 class="slide-title">See it in action</h2>
+
+            <div class="demo-links">
+              <div class="demo-item">
+                <span class="stat-label">Live Demo</span>
+                <a class="demo-val" href="https://khatarecall.ai.studio/" target="_blank" rel="noreferrer">
+                  khatarecall.ai.studio
+                </a>
+              </div>
+              <div class="demo-item">
+                <span class="stat-label">Source Code</span>
+                <a class="demo-val" href="https://github.com/brucewayne-codes/KhataRecall" target="_blank" rel="noreferrer">
+                  github.com/brucewayne-codes/KhataRecall
+                </a>
+              </div>
+              <div class="demo-item">
+                <span class="stat-label">Video Walkthrough</span>
+                <span class="demo-val" style="color:#616763; font-weight:500;">
+                  Pending — 3-minute demo recording
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-box">
+            <div style="text-align:center;">
+              <div class="stat-label" style="color:var(--orange);">4-Step Live Verification Flow</div>
+            </div>
+            <div class="cycle-grid">
+              <div class="cycle-step">
+                <span class="num-idx">01</span>
+                <strong>Save</strong>
+                <p>Log Mrs. Sen's ₹410 udhar &amp; delivery note in Asha Kirana.</p>
+              </div>
+              <div class="cycle-step">
+                <span class="num-idx">02</span>
+                <strong>Return</strong>
+                <p>Clear chat (New session) &amp; verify Das Stores cannot see it.</p>
+              </div>
+              <div class="cycle-step">
+                <span class="num-idx">03</span>
+                <strong>Retrieve</strong>
+                <p>Return to Asha; live <code style="font-family:'IBM Plex Mono',monospace; font-size:11px;">briefing()</code> pulls ₹410 &amp; 6 PM note.</p>
+              </div>
+              <div class="cycle-step">
+                <span class="num-idx">04</span>
+                <strong>Continue</strong>
+                <p>Log ₹200 jama payment; khata updates cleanly to ₹210 due.</p>
+              </div>
+            </div>
+            <p style="text-align:center; font-size:12px; color:#7c837e;">
+              Plus bonus controls: Correct Memory &amp; Forget Me (<code>forgetSpace</code>)
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Team Maverick · KhataRecall</span>
+        <span class="slide-num">05 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: IMPACT & NEXT 30 DAYS -->
+    <section class="slide" aria-label="Slide 6: Impact and What's Next">
+      <div class="slide-top">
+        <div class="brand-left">
+          <svg width="26" height="28" viewBox="0 0 26 28" fill="none"><rect x="2" y="2" width="16" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="10" width="20" height="6" rx="1.5" fill="#F28533"/><rect x="2" y="18" width="18" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="2" width="6" height="22" rx="1.5" fill="#C94E0B"/></svg>
+          <span>Buildathon</span>
+        </div>
+        <div class="brand-right"><span>by</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="5" fill="#E86416"/><path d="M7 6v10h4v-3h2v3h2V6h-2v5h-2V6H7z" fill="#fff"/></svg><strong>Studio1</strong></div>
+      </div>
+
+      <div class="body-area">
+        <div class="kicker">05 · Impact and What's Next</div>
+        <h2 class="slide-title">Why it matters</h2>
+
+        <div class="impact-grid">
+          <div class="metric-cards">
+            <div class="metric-card">
+              <div class="val">4 Steps</div>
+              <p>Complete save, return, retrieve &amp; continue memory loop verified live.</p>
+            </div>
+            <div class="metric-card">
+              <div class="val">100%</div>
+              <p>Per-shop Geniffy space isolation with server-only API key handling.</p>
+            </div>
+            <div class="metric-card">
+              <div class="val">0 Forms</div>
+              <p>Natural conversation updates customer memory and ledger together.</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="stat-label">Next 30 Days</div>
+            <div class="goals-list">
+              <div class="goal-row">
+                <span class="check-box"></span>
+                <span>Add WhatsApp &amp; voice-note capture in English, Hindi, and Bengali.</span>
+              </div>
+              <div class="goal-row">
+                <span class="check-box"></span>
+                <span>Ship automated UPI payment links &amp; polite due-date reminders.</span>
+              </div>
+              <div class="goal-row">
+                <span class="check-box"></span>
+                <span>Pilot with 10 local kirana shops to measure weekly time saved.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Team Maverick · KhataRecall</span>
+        <span class="slide-num">06 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: THE TEAM -->
+    <section class="slide" aria-label="Slide 7: The Team">
+      <div class="slide-top">
+        <div class="brand-left">
+          <svg width="26" height="28" viewBox="0 0 26 28" fill="none"><rect x="2" y="2" width="16" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="10" width="20" height="6" rx="1.5" fill="#F28533"/><rect x="2" y="18" width="18" height="6" rx="1.5" fill="#E86416"/><rect x="2" y="2" width="6" height="22" rx="1.5" fill="#C94E0B"/></svg>
+          <span>Buildathon</span>
+        </div>
+        <div class="brand-right"><span>by</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="5" fill="#E86416"/><path d="M7 6v10h4v-3h2v3h2V6h-2v5h-2V6H7z" fill="#fff"/></svg><strong>Studio1</strong></div>
+      </div>
+
+      <div class="body-area">
+        <div class="team-grid">
+          <div>
+            <div class="kicker">06 · The Team</div>
+            <h1 class="hero-title" style="font-size:clamp(42px, 5vw, 68px);">Thank you</h1>
+            <p style="margin-top:18px; font-size:18px; line-height:1.5; color:#545b57; max-width:380px;">
+              Questions? Find Team Maverick at the demo table or on the Studio1 Discord.
+            </p>
+            <div style="margin-top:34px;">
+              <span class="stat-label">Contact</span>
+              <p style="font-size:18px; font-weight:600; color:#111312; margin-top:4px;">
+                ashmitjha609@gmail.com
+              </p>
+            </div>
+          </div>
+
+          <div class="member-cards">
+            <div class="member-card">
+              <div class="avatar-circle">AK</div>
+              <h3>Ashmit Kumar Jha</h3>
+              <p class="member-role">Full-stack &amp; Geniffy AI Integration</p>
+              <p class="member-handle">@brucewayne-codes</p>
+            </div>
+            <div class="member-card">
+              <div class="avatar-circle">SP</div>
+              <h3>Shubhang Pandey</h3>
+              <p class="member-role">Product, Frontend &amp; Demo</p>
+              <p class="member-handle">Team Maverick</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Team Maverick · KhataRecall</span>
+        <span class="slide-num">07 / 07</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- On-screen navigation & PDF print controls -->
+  <div class="controls" role="toolbar" aria-label="Presentation controls">
+    <button type="button" id="togglePresent">Present mode</button>
+    <button type="button" id="prevBtn">← Prev</button>
+    <span class="counter" id="counter">01 / 07</span>
+    <button type="button" id="nextBtn">Next →</button>
+    <button type="button" class="primary" onclick="window.print()">Download PDF</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const toggleBtn = document.getElementById('togglePresent');
+    let idx = 0;
+
+    function showSlide(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      counter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      if (!document.body.classList.contains('present-mode')) {
+        slides[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => showSlide(idx - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => showSlide(idx + 1));
+    toggleBtn.addEventListener('click', () => {
+      const on = document.body.classList.toggle('present-mode');
+      toggleBtn.textContent = on ? 'View all slides' : 'Present mode';
+      showSlide(idx);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        if (document.body.classList.contains('present-mode')) {
+          e.preventDefault();
+          showSlide(idx + 1);
+        }
+      } else if (e.key === 'ArrowLeft') {
+        if (document.body.classList.contains('present-mode')) {
+          e.preventDefault();
+          showSlide(idx - 1);
+        }
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleBtn.click();
+      } else if (e.key === 'Escape' && document.body.classList.contains('present-mode')) {
+        toggleBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
